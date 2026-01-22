@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AuthContext, type AuthContextType } from './AuthContext';
+import { AuthContext, type AuthContextType } from '../context/AuthContext';
 import type { User } from '../types';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -20,27 +20,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [isLoading] = useState(false);
 
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const saved = localStorage.getItem('theme_mode');
-    if (saved) return saved === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    localStorage.setItem('theme_mode', isDarkMode ? 'dark' : 'light');
-
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-
-    console.log('Theme updated:', isDarkMode);
-  }, [isDarkMode]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -71,10 +50,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     token,
     isAuthenticated: !!token && !!user,
     isLoading,
-    isDarkMode,
     setUser,
     setToken,
-    setIsDarkMode,
     logout,
   };
 

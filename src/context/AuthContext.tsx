@@ -1,16 +1,14 @@
 import { createContext } from 'react';
 import type { User } from '../types';
 
-export interface AuthContextType {
+export type AuthContextType = {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  isDarkMode: boolean;
-  setUser: (user: User | null) => void;
-  setToken: (token: string | null) => void;
-  setIsDarkMode: (isDark: boolean) => void;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
+  setToken: React.Dispatch<React.SetStateAction<string | null>>;
   logout: () => void;
-}
+};
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);

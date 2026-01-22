@@ -15,22 +15,9 @@ interface MenuItem {
 }
 
 const MENU_ITEMS: MenuItem[] = [
-  {
-    icon: LayoutDashboard,
-    label: 'Dashboard',
-    path: '/',
-  },
-  {
-    icon: Folder,
-    label: 'Projects',
-    path: '/projects',
-  },
-  {
-    icon: Users,
-    label: 'Users',
-    path: '/users',
-    adminOnly: true,
-  },
+  { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
+  { icon: Folder, label: 'Projects', path: '/projects' },
+  { icon: Users, label: 'Users', path: '/users', adminOnly: true },
 ];
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
@@ -43,38 +30,45 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile Overlay */}
+      {/* Mobile overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-20 md:hidden"
+          className="fixed inset-0 z-20 bg-black/60 md:hidden backdrop-blur-sm"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`
-          fixed md:static
-          left-0 top-16 md:top-0
-          h-[calc(100vh-64px)] md:h-screen
-          w-64
-          bg-gray-50 dark:bg-slate-800
-          border-r border-gray-200 dark:border-slate-700
-          overflow-y-auto
-          transition-transform duration-300 ease-in-out
-          z-30
-          ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
-        `}
+        className={`fixed inset-y-0 left-0 z-40 w-72 transform overflow-y-auto border-r border-border bg-background transition-transform duration-300 ease-in-out md:static md:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
       >
-        <button
-          onClick={onClose}
-          className="md:hidden absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg"
-        >
-          <X className="w-6 h-6 text-gray-600 dark:text-gray-300" />
-        </button>
+        {/* Header / Logo */}
+        <div className="sticky top-0 z-10 bg-background border-b border-border px-6 py-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {/* Logo placeholder - you can replace with SVG or image */}
+            <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-xl shadow-sm">
+              P
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-foreground tracking-tight">Projekto</h1>
+              <p className="text-xs text-muted-foreground">Project Hub</p>
+            </div>
+          </div>
 
-        {/* Menu Items */}
-        <div className="p-4 space-y-2 pt-12 md:pt-4">
+          {/* Close button - visible only on mobile */}
+          <button
+            onClick={onClose}
+            className="p-2 rounded-lg text-muted-foreground hover:bg-muted md:hidden"
+            aria-label="Close sidebar"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </div>
+
+        {/* Navigation Links */}
+        <nav className="px-3 py-6 space-y-1">
           {items.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -84,34 +78,37 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.path}
                 to={item.path}
                 onClick={onClose}
-                className={`
-                  flex items-center gap-3 px-4 py-3 rounded-lg font-medium
-                  transition-all duration-200
-                  ${
-                    isActive
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-                  }
-                `}
+                className={`group flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? 'bg-primary/10 text-primary border-l-4 border-primary font-semibold'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
               >
-                <Icon className="w-5 h-5 shrink-0" />
-                <span>{item.label}</span>
-                {isActive && (
-                  <div className="ml-auto w-1 h-6 bg-white rounded-full" />
-                )}
+                <Icon
+                  className={`h-5 w-5 transition-colors ${
+                    isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'
+                  }`}
+                />
+                {item.label}
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Footer Info */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            <p className="font-semibold mb-1">Logged in as:</p>
-            <p className="truncate">{user?.name}</p>
-            <p className="text-blue-600 dark:text-blue-400 font-medium mt-1">
-              {user?.role}
-            </p>
+        {/* User Info - pinned at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 border-t border-border bg-background/95 backdrop-blur-sm p-5">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-medium">
+              {user?.name?.charAt(0)?.toUpperCase() || '?'}
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground truncate">
+                {user?.name || 'User'}
+              </p>
+              <span className="inline-block mt-0.5 px-2 py-0.5 text-xs font-medium rounded-full bg-primary/10 text-primary">
+                {user?.role || 'Guest'}
+              </span>
+            </div>
           </div>
         </div>
       </aside>

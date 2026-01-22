@@ -1,7 +1,8 @@
-import { Menu, LogOut, Sun, Moon, X } from 'lucide-react';
+import { Menu, LogOut, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import ThemeToggle from './ThemeToggle';
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -9,7 +10,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ onMenuClick, isSidebarOpen }: NavbarProps) {
-  const { user, logout, isDarkMode, setIsDarkMode } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -19,82 +20,42 @@ export default function Navbar({ onMenuClick, isSidebarOpen }: NavbarProps) {
   };
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-gray-200 dark:border-slate-700 shadow-sm">
-      <div className="px-4 sm:px-6 lg:px-8 py-4">
-        <div className="flex justify-between items-center">
+    <nav className="sticky top-0 z-40 border-b border-border bg-background shadow-sm py-2.5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={onMenuClick}
-              className="md:hidden p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-              title="Toggle menu"
+              className="p-2 text-muted-foreground hover:bg-muted rounded-lg md:hidden"
+              aria-label="Toggle sidebar"
             >
-              {isSidebarOpen ? (
-                <X className="w-6 h-6 text-gray-600 dark:text-gray-300" />
-              ) : (
-                <Menu className="w-6 h-6 text-gray-600 dark:text-gray-300" />
-              )}
+              {isSidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
-
-            {/* Logo */}
-            <h1 className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">
-              🚀 Projekto
-            </h1>
+            <h1 className="text-2xl font-bold text-primary">Projekto</h1>
           </div>
-
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Theme Toggle */}
-            <button
-              onClick={() => setIsDarkMode(!isDarkMode)}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-              title={isDarkMode ? 'Light mode' : 'Dark mode'}
-            >
-              {isDarkMode ? (
-                <Sun className="w-5 h-5 text-gray-600 dark:text-yellow-400" />
-              ) : (
-                <Moon className="w-5 h-5 text-gray-600" />
-              )}
-            </button>
-
-            {/* User Menu */}
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
             <div className="relative">
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors text-sm"
+                className="flex items-center gap-2 rounded-full bg-muted p-1 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                aria-label="User menu"
               >
-                <div className="text-right hidden sm:block">
-                  <p className="text-sm font-medium max-w-xs truncate">
-                    {user?.name}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {user?.role}
-                  </p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                  <span className="text-xs font-bold text-white">
-                    {user?.name?.charAt(0).toUpperCase()}
-                  </span>
+                <div className="h-8 w-8 rounded-full bg-linear-to-br from-primary to-primary-foreground flex items-center justify-center text-xs font-bold text-background">
+                  {user?.name?.charAt(0).toUpperCase()}
                 </div>
               </button>
-
-              {/* User Menu Dropdown */}
               {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-48 rounded-lg shadow-lg border border-gray-200 dark:border-slate-700 z-50">
-                  {/* User Info */}
-                  <div className="px-4 py-3 border-b border-gray-200 dark:border-slate-700">
-                    <p className="text-sm font-medium">
-                      {user?.name}
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      {user?.email}
-                    </p>
+                <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-lg border border-border bg-background shadow-lg">
+                  <div className="p-4">
+                    <p className="font-medium text-foreground">{user?.name}</p>
+                    <p className="text-sm text-muted-foreground">{user?.role}</p>
                   </div>
-
-                  {/* Logout Button */}
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-destructive hover:bg-destructive/10"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="h-4 w-4" />
                     Logout
                   </button>
                 </div>

@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider } from './context/AuthProvider';
+import { AuthProvider } from './providers/AuthProvider';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -9,7 +9,9 @@ import DashboardPage from './pages/DashboardPage';
 import ProjectsPage from './pages/ProjectsPage';
 import UserManagementPage from './pages/UserManagementPage';
 import NotFoundPage from './pages/NotFoundPage';
-
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import DeletedProjectsPage from './pages/DeletedProjectsPage';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -23,6 +25,18 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+        />
         <Router>
           <Routes>
             {/* Public Routes */}
@@ -32,9 +46,9 @@ function App() {
             {/* Protected Routes with Layout */}
             <Route
               element={
-                // <ProtectedRoute>
+                <ProtectedRoute>
                   <MainLayout />
-                // </ProtectedRoute>
+                </ProtectedRoute>
               }
             >
               <Route path="/" element={<DashboardPage />} />
@@ -44,6 +58,14 @@ function App() {
                 element={
                   <ProtectedRoute requiredRole={['ADMIN']}>
                     <UserManagementPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/projects/deleted"
+                element={
+                  <ProtectedRoute requiredRole={['ADMIN']}>
+                    <DeletedProjectsPage />
                   </ProtectedRoute>
                 }
               />

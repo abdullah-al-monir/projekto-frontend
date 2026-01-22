@@ -4,7 +4,7 @@ export type ProjectStatus = 'ACTIVE' | 'ARCHIVED' | 'DELETED';
 export type ThemeMode = 'light' | 'dark';
 
 export interface User {
-  id: string;
+  _id: string;
   name: string;
   email: string;
   role: UserRole;
